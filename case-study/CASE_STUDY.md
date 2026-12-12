@@ -12,6 +12,13 @@
 - Costs arrive from different systems (payroll, transport invoices, WMS, rent) at different times and levels of detail. Invoices come weeks after the activity, so the period is never final on day one.
 - Master data changes underneath the costs. In this system a Warehouse can be replaced while its Business Unit Code is reused, so a cost booked to "MWH.001" needs the date to know which physical warehouse it belongs to.
 
+**Related experience**
+I have not built a cost allocation system for fulfilment, but my recent work on the deposits side of a core banking engine has the same underlying problems, with money movements instead of warehouse costs:
+- Operational data and the ledger drifting apart. I investigated cases where general-ledger journal entries were missing for transactions that did exist, and worked on the related data migration. What I took from it: every booked amount needs a link back to its source record, and a reconciliation has to run all the time instead of only after someone notices a difference.
+- Late and backdated data. On a deposit-limit monitoring feature, breach detection had to stay correct when backdated transactions arrived for a period already evaluated. Late transport invoices and corrected timesheets are the same situation, so I would design for "the past can still change" from the start.
+- Rules in configuration instead of code. I led a feature that replaced hard-coded cash outflow behaviour with rules the client configures through an API, including the order in which balances are consumed and how a charge is distributed. Cost allocation rules have the same nature: each business wants them slightly different and they change over time, so I would not hard-code them.
+- Volume. Those features were tested with thousands of accounts and millions of transactions. An allocation run that is correct on a sample but too slow for a month-end close does not help anyone.
+
 **What I would build towards**
 - Every cost record carries: cost type, amount, period, source document, and the unit it belongs to (the warehouse record, not only the Business Unit Code).
 - Direct costs are booked straight to a Warehouse or Store. Shared costs go through allocation rules that are stored with a version and an effective date, so a report can always be reproduced and explained.
